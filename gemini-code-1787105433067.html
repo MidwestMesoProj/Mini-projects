@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psy-View: Competitive Remote Viewing</title>
+    <style>
+        /* === GOLD & BLUE METALLIC UI THEME === */
+        :root {
+            --primary-blue: #0A192F;
+            --secondary-blue: #112240;
+            --accent-blue: #233554;
+            --gold-light: #FFDF00;
+            --gold-base: #D4AF37;
+            --gold-dark: #996515;
+            --text-main: #E6F1FF;
+            --danger: #FF4C4C;
+            --success: #4CAF50;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at center, var(--secondary-blue), var(--primary-blue));
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Typography & Components */
+        h1, h2, h3 {
+            color: var(--gold-light);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+            margin: 10px 0;
+        }
+
+        .metallic-text {
+            background: linear-gradient(to right, var(--gold-light), var(--gold-base), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+        }
+
+        .panel {
+            background: linear-gradient(145deg, var(--secondary-blue), var(--accent-blue));
+            border: 2px solid var(--gold-dark);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(212, 175, 55, 0.1);
+            margin: 15px;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        button {
+            background: linear-gradient(145deg, var(--gold-base), var(--gold-dark));
+            color: var(--primary-blue);
+            border: 1px solid var(--gold-light);
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+            margin: 5px;
+        }
+
+        button:hover {
+            background: linear-gradient(145deg, var(--gold-light), var(--gold-base));
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
+        }
+
+        button:disabled {
+            background: #555;
+            color: #888;
+            border-color: #444;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Layout & Screens */
+        #app { width: 100%; display: flex; flex-direction: column; align-items: center; }
+        .hidden { display: none !important; }
+        
+        .top-bar {
+            width: 100%;
+            background: var(--secondary-blue);
+            border-bottom: 2px solid var(--gold-base);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--gold-dark);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        /* Game Grid */
+        .choices-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .choice-card {
+            width: 100px;
+            height: 100px;
+            background: var(--primary-blue);
+            border: 2px solid var(--gold-base);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .choice-card:hover { transform: scale(1.05); }
+
+        .chat-box {
+            height: 150px;
+            overflow-y: auto;
+            background: #000;
+            border: 1px solid var(--gold-dark);
+            padding: 10px;
+            text-align: left;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- AUTHENTICATION SCREEN -->
+    <div id="authScreen" class="panel">
+        <h1 class="metallic-text">Psy-View</h1>
+        <p>Enter the Remote Viewing Arena</p>
+        <div id="loginForm">
+            <input type="text" id="usernameInput" placeholder="Enter Username" style="padding: 10px; width: 80%; margin-bottom: 10px; border-radius: 4px; border: 1px solid var(--gold-base); background: var(--primary-blue); color: #fff;">
+            <button onclick="login()">Enter Arena</button>
+            <p style="font-size: 12px; color: #888;">No email required. Credentials are non-resettable.</p>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="dashboardScreen" class="hidden" style="width: 100%;">
+        <div class="top-bar">
+            <div>
+                <span class="metallic-text" id="dispUser" style="font-size: 1.2em;">User</span> 
+                | Rank: <span id="dispRank" style="color: var(--gold-light);">Novice</span>
+            </div>
+            <div>
+                Psycoins: <span id="dispCoins" style="color: var(--gold-light); font-weight: bold;">0</span>
+                <button onclick="logout()" style="padding: 5px 10px; font-size: 12px; margin-left: 15px;">Sign Out</button>
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; align-items: center; margin-top: 20px;">
+            <div class="panel">
+                <h2>Ocular Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-box">RSI: <br><strong id="dispRSI" class="metallic-text">0.00</strong> <br><span id="rsiCat" style="font-size: 12px;">Minimal</span></div>
+                    <div class="stat-box">Win Rate: <br><strong id="dispWinRate">0%</strong></div>
+                    <div class="stat-box">Best of 5: <br><strong id="dispBest5">0/5</strong></div>
+                    <div class="stat-box">Total Games: <br><strong id="dispGames">0</strong></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Select Game Mode</h2>
+                <button onclick="startGame('PvP')">PvP (Auto-Match)</button>
+                <button onclick="startGame('Bot')">Bot Mode</button>
+                <button onclick="startGame('Survival')">Survival Mode</button>
+                <button onclick="startGame('Training')">Training Mode</button>
+                <button onclick="startGame('Flags')">Flags Mode</button>
+            </div>
+
+            <div class="panel">
+                <h2>The Psy Market</h2>
+                <p>Current Trend: <span id="marketTrend" style="font-weight: bold;">Stable</span></p>
+                <p>Multiplier: <span id="marketMult" class="metallic-text">1.00x</span></p>
+                <input type="number" id="investAmount" placeholder="Amount to Invest" style="padding: 5px; width: 120px;">
+                <button onclick="investMarket()">Predict & Invest</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTIVE GAME SCREEN -->
+    <div id="gameScreen" class="panel hidden">
+        <h2 id="gameModeTitle" class="metallic-text">PvP Mode</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div style="font-size: 24px; font-weight: bold; color: var(--danger);" id="timer">30.0</div>
+            <div id="survivalStats" class="hidden" style="color: var(--gold-light);">Streak: <span id="streakCount">0</span> | Pot: <span id="survivalPot">5</span></div>
+        </div>
+
+        <div id="hiddenState">
+            <p>Target is locked. Focus your mind.</p>
+            <button onclick="revealOptions()" style="padding: 15px 30px; font-size: 18px;">Reveal Options</button>
+        </div>
+
+        <div id="activeGameState" class="hidden">
+            <p>Select the correct target:</p>
+            <div id="choicesContainer" class="choices-grid"></div>
+        </div>
+
+        <div id="chatContainer" class="hidden">
+            <div class="chat-box" id="chatBox"></div>
+            <input type="text" id="chatInput" placeholder="Send a message..." style="width: 70%; padding: 5px; margin-top: 5px;" onkeypress="handleChat(event)">
+        </div>
+
+        <button onclick="endGame()" style="margin-top: 20px; background: #333; color: white; border: none;">Forfeit Round</button>
+    </div>
+</div>
+
+<script>
+    /* === GAME STATE & USER DATA === */
+    let user = {
+        username: "",
+        coins: 100,
+        gamesPlayed: 0,
+        gamesWon: 0,
+        history5: [], // tracks last 5 games (1 for win, 0 for loss)
+        best5: 0,
+        trainingCoins: 0
+    };
+
+    let gameState = {
+        mode: "",
+        timer: null,
+        timeLeft: 30.0,
+        target: null,
+        survivalPot: 5,
+        survivalStreak: 0,
+        marketMultiplier: 1.0
+    };
+
+    /* === RANKING & RSI LOGIC === */
+    const ranks = [
+        "Novice", "Initiate", "Apprentice", "Adept Viewer", "Mind Walker", 
+        "Astral Scout", "Clairvoyant", "Oracle", "Grand Seer", "Quantum Observer", 
+        "Ascended Eye", "God Ocular Spirit"
+    ];
+
+    function calculateRSI() {
+        if (user.gamesPlayed === 0) return 0;
+        
+        let meanAcc = user.gamesWon / user.gamesPlayed;
+        let best5Acc = user.best5 / 5;
+        
+        // RSI = sqrt( ((5 * meanAcc)^2 * sqrt(best5Acc)) * 100 )
+        let part1 = Math.pow(5 * meanAcc, 2);
+        let part2 = Math.sqrt(best5Acc);
+        let rsi = Math.sqrt(part1 * part2 * 100);
+        
+        return rsi.toFixed(2);
+    }
+
+    function getRSICategory(rsi) {
+        if (rsi < 2.5) return { name: "Minimal", color: "#888" };
+        if (rsi <= 3.2) return { name: "Poor", color: "#FF4C4C" };
+        if (rsi <= 4.1) return { name: "Decent", color: "#FFA500" };
+        if (rsi <= 6.2) return { name: "Good", color: "#4CAF50" };
+        if (rsi <= 7.1) return { name: "Great", color: "#00BCD4" };
+        if (rsi <= 8.1) return { name: "Legendary", color: "#9C27B0" };
+        return { name: "Mystical", color: "#FFDF00" };
+    }
+
+    /* === AUTHENTICATION === */
+    function initAuth() {
+        const saved = localStorage.getItem('psy_user');
+        if (saved) {
+            user = JSON.parse(saved);
+            showScreen('dashboardScreen');
+            updateDashboard();
+        } else {
+            showScreen('authScreen');
+        }
+        simulateMarket();
+        setInterval(simulateMarket, 1800000); // 30 mins
+    }
+
+    function login() {
+        const un = document.getElementById('usernameInput').value.trim();
+        if (!un) return alert('Enter a username');
+        user.username = un;
+        saveData();
+        showScreen('dashboardScreen');
+        updateDashboard();
+    }
+
+    function logout() {
+        showScreen('authScreen');
+        // Note: Does not clear localStorage to maintain session persistence as requested, 
+        // just manually returns to login screen.
+    }
+
+    function saveData() {
+        localStorage.setItem('psy_user', JSON.stringify(user));
+    }
+
+    /* === UI UPDATES === */
+    function showScreen(id) {
+        ['authScreen', 'dashboardScreen', 'gameScreen'].forEach(s => {
+            document.getElementById(s).classList.add('hidden');
+        });
+        document.getElementById(id).classList.remove('hidden');
+    }
+
+    function updateDashboard() {
+        document.getElementById('dispUser').innerText = user.username;
+        document.getElementById('dispCoins').innerText = Math.floor(user.coins);
+        
+        let rsi = calculateRSI();
+        let cat = getRSICategory(rsi);
+        
+        document.getElementById('dispRSI').innerText = rsi;
+        document.getElementById('rsiCat').innerText = cat.name;
+        document.getElementById('rsiCat').style.color = cat.color;
+        
+        let winRate = user.gamesPlayed > 0 ? ((user.gamesWon / user.gamesPlayed) * 100).toFixed(1) : 0;
+        document.getElementById('dispWinRate').innerText = winRate + "%";
+        document.getElementById('dispBest5').innerText = user.best5 + "/5";
+        document.getElementById('dispGames').innerText = user.gamesPlayed;
+
+        // Rank Calculation based on RSI
+        let rankIndex = Math.min(Math.floor(rsi / 0.8), ranks.length - 1);
+        document.getElementById('dispRank').innerText = ranks[rankIndex];
+    }
+
+    /* === GAME LOOP === */
+    function startGame(mode) {
+        gameState.mode = mode;
+        gameState.timeLeft = 30.0;
+        
+        // Reset specific mode variables
+        if(mode === 'Survival' && gameState.survivalStreak === 0) {
+            gameState.survivalPot = 5;
+        }
+
+        document.getElementById('gameModeTitle').innerText = mode + " Mode";
+        document.getElementById('hiddenState').classList.remove('hidden');
+        document.getElementById('activeGameState').classList.add('hidden');
+        
+        document.getElementById('chatContainer').classList.toggle('hidden', mode !== 'PvP');
+        document.getElementById('survivalStats').classList.toggle('hidden', mode !== 'Survival');
+        
+        if (mode === 'Survival') {
+            document.getElementById('survivalPot').innerText = gameState.survivalPot;
+            document.getElementById('streakCount').innerText = gameState.survivalStreak;
+        }
+
+        if (mode === 'PvP') simulatePvPChat();
+
+        showScreen('gameScreen');
+        startTimer();
+    }
+
+    function startTimer() {
+        clearInterval(gameState.timer);
+        gameState.timer = setInterval(() => {
+            gameState.timeLeft -= 0.1;
+            document.getElementById('timer').innerText = Math.max(0, gameState.timeLeft).toFixed(1);
+            if (gameState.timeLeft <= 0) {
+                handleGuess(null); // Time Out
+            }
+        }, 100);
+    }
+
+    function revealOptions() {
+        document.getElementById('hiddenState').classList.add('hidden');
+        document.getElementById('activeGameState').classList.remove('hidden');
+        
+        // Generate targets
+        const container = document.getElementById('choicesContainer');
+        container.innerHTML = '';
+        
+        let options = [];
+        if (gameState.mode === 'Flags') {
+            options = ['🇺🇸 USA', '🇬🇧 UK', '🇯🇵 Japan', '🇧🇷 Brazil', '🇨🇦 Canada', '🇫🇷 France', '🇩🇪 Germany', '🇮🇳 India'];
+        } else {
+            // Mix of Colors and Numbers
+            options = ['🔴', '🔵', '🟢', '🟡', '🟣', '7', '12', '42', '99', '3'];
+        }
+
+        // Shuffle and pick 5
+        let shuffled = options.sort(() => 0.5 - Math.random()).slice(0, 5);
+        gameState.target = shuffled[Math.floor(Math.random() * shuffled.length)];
+
+        shuffled.forEach(opt => {
+            let btn = document.createElement('div');
+            btn.className = 'choice-card';
+            btn.innerText = opt;
+            btn.onclick = () => handleGuess(opt);
+            container.appendChild(btn);
+        });
+    }
+
+    function handleGuess(guess) {
+        clearInterval(gameState.timer);
+        let won = (guess === gameState.target);
+        
+        alert(won ? "Correct! You sensed the target." : `Incorrect. The target was ${gameState.target}`);
+
+        processGameResult(won);
+    }
+
+    function processGameResult(won) {
+        let baseReward = 10;
+        let penalty = baseReward / 2;
+
+        if (gameState.mode !== 'Training') {
+            user.gamesPlayed++;
+            if (won) user.gamesWon++;
+            
+            // Track best of 5
+            user.history5.push(won ? 1 : 0);
+            if (user.history5.length > 5) user.history5.shift();
+            let current5Wins = user.history5.reduce((a, b) => a + b, 0);
+            if (current5Wins > user.best5) user.best5 = current5Wins;
+        }
+
+        // Economy Logic
+        if (gameState.mode === 'Training') {
+            if (won) {
+                if (user.trainingCoins < 20) {
+                    user.coins += 1;
+                    user.trainingCoins += 1;
+                } else {
+                    alert("Training coin limit reached! Win a Normal or Survival round to reset.");
+                }
+            }
+        } else if (gameState.mode === 'Survival') {
+            user.trainingCoins = 0; // Reset training limit
+            if (won) {
+                gameState.survivalStreak++;
+                gameState.survivalPot = Math.floor(gameState.survivalPot * 1.5); // Exponential growth
+                
+                if (confirm(`Streak: ${gameState.survivalStreak}. Pot is now ${gameState.survivalPot} Psycoins. Cash out?`)) {
+                    user.coins += gameState.survivalPot;
+                    gameState.survivalStreak = 0;
+                    gameState.survivalPot = 5;
+                    endGame();
+                    return;
+                } else {
+                    startGame('Survival');
+                    return;
+                }
+            } else {
+                let kept = Math.floor(gameState.survivalPot / 2);
+                alert(`You lost your streak. You keep half the pot: ${kept} Psycoins.`);
+                user.coins += kept;
+                gameState.survivalStreak = 0;
+                gameState.survivalPot = 5;
+            }
+        } else {
+            user.trainingCoins = 0;
+            if (won) {
+                let timeBonus = gameState.timeLeft > 20 ? 5 : 0;
+                user.coins += (baseReward + timeBonus);
+            } else {
+                user.coins = Math.max(0, user.coins - penalty);
+            }
+        }
+
+        saveData();
+        endGame();
+    }
+
+    function endGame() {
+        clearInterval(gameState.timer);
+        updateDashboard();
+        showScreen('dashboardScreen');
+    }
+
+    /* === PSY MARKET === */
+    function simulateMarket() {
+        // Fluctuates +/- 30%
+        let change = (Math.random() * 0.6) - 0.3; 
+        gameState.marketMultiplier = Math.max(0.1, gameState.marketMultiplier + change);
+        
+        let trend = change > 0 ? "Bullish 📈" : "Bearish 📉";
+        let color = change > 0 ? "var(--success)" : "var(--danger)";
+        
+        let trendEl = document.getElementById('marketTrend');
+        trendEl.innerText = trend;
+        trendEl.style.color = color;
+        
+        document.getElementById('marketMult').innerText = gameState.marketMultiplier.toFixed(2) + "x";
+    }
+
+    function investMarket() {
+        let amt = parseInt(document.getElementById('investAmount').value);
+        if (isNaN(amt) || amt <= 0 || amt > user.coins) {
+            return alert("Invalid investment amount.");
+        }
+        
+        user.coins -= amt;
+        let returnAmt = amt * gameState.marketMultiplier;
+        user.coins += returnAmt;
+        
+        alert(`Market resolved! You received ${Math.floor(returnAmt)} Psycoins.`);
+        saveData();
+        updateDashboard();
+    }
+
+    /* === PVP CHAT (Simulated) === */
+    function simulatePvPChat() {
+        const box = document.getElementById('chatBox');
+        box.innerHTML = '<i>System: Connected to opponent...</i><br>';
+        
+        setTimeout(() => {
+            if(gameState.mode === 'PvP') {
+                box.innerHTML += '<b>Opponent:</b> gl hf!<br>';
+            }
+        }, 3000);
+    }
+
+    function handleChat(e) {
+        if (e.key === 'Enter') {
+            let input = document.getElementById('chatInput');
+            let box = document.getElementById('chatBox');
+            if(input.value.trim() !== '') {
+                box.innerHTML += `<b>You:</b> ${input.value}<br>`;
+                input.value = '';
+                box.scrollTop = box.scrollHeight;
+            }
+        }
+    }
+
+    // Initialize
+    window.onload = initAuth;
+
+</script>
+</body>
+</html>
