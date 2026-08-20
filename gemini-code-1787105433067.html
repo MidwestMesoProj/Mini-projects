@@ -274,7 +274,7 @@
         // RSI = sqrt( ((5 * meanAcc)^2 * sqrt(best5Acc)) * 100 )
         let part1 = Math.pow(5 * meanAcc, 2);
         let part2 = Math.sqrt(best5Acc);
-        let rsi = Math.sqrt(part1 * part2 * 100);
+        let rsi = Math.sqrt(part1 * part2 * 20);
         
         return rsi.toFixed(2);
     }
